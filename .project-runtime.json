@@ -1,0 +1,53 @@
+{
+  "language": "JavaScript (ES Modules)",
+  "runtime": "Node.js 22+ and a modern browser",
+  "project_shape": "frontend",
+  "source_extensions": [
+    ".js"
+  ],
+  "build_command": "npm run build",
+  "start_command": "npm start",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "wav",
+      "command": "npm run workflow -- wav"
+    },
+    {
+      "workflow_id": "detect",
+      "command": "npm run workflow -- detect"
+    },
+    {
+      "workflow_id": "protect",
+      "command": "npm run workflow -- protect"
+    },
+    {
+      "workflow_id": "manual",
+      "command": "npm run workflow -- manual"
+    },
+    {
+      "workflow_id": "edge",
+      "command": "npm run workflow -- edge"
+    },
+    {
+      "workflow_id": "long",
+      "command": "npm run workflow -- long"
+    },
+    {
+      "workflow_id": "stereo",
+      "command": "npm run workflow -- stereo"
+    },
+    {
+      "workflow_id": "residual",
+      "command": "npm run workflow -- residual"
+    },
+    {
+      "workflow_id": "waveform",
+      "command": "npm run workflow -- waveform"
+    },
+    {
+      "workflow_id": "audition",
+      "command": "npm run workflow -- audition"
+    }
+  ]
+}

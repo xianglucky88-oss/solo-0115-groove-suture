@@ -1,0 +1,415 @@
+{
+  "project_shape": "frontend",
+  "name": "solo-0115-groove-suture",
+  "modules": [
+    {
+      "id": "baseline",
+      "path": "src/detect/baseline.js",
+      "entry_points": [
+        "median",
+        "localFloor"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "group",
+      "path": "src/detect/group.js",
+      "entry_points": [
+        "group"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "stereo",
+      "path": "src/detect/stereo.js",
+      "entry_points": [
+        "scan"
+      ],
+      "dependencies": [
+        "src/detect/transient.js",
+        "src/detect/group.js"
+      ]
+    },
+    {
+      "id": "transient",
+      "path": "src/detect/transient.js",
+      "entry_points": [
+        "transients"
+      ],
+      "dependencies": [
+        "src/detect/baseline.js"
+      ]
+    },
+    {
+      "id": "events",
+      "path": "src/edit/events.js",
+      "entry_points": [
+        "decisions"
+      ],
+      "dependencies": [
+        "src/edit/protect.js"
+      ]
+    },
+    {
+      "id": "manual",
+      "path": "src/edit/manual.js",
+      "entry_points": [
+        "includeManual"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "protect",
+      "path": "src/edit/protect.js",
+      "entry_points": [
+        "protectionIndex",
+        "isProtected"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "settings",
+      "path": "src/edit/settings.js",
+      "entry_points": [
+        "settings"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "windows",
+      "path": "src/edit/windows.js",
+      "entry_points": [
+        "spans",
+        "overlaps"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "preview",
+      "path": "src/listen/preview.js",
+      "entry_points": [
+        "preview"
+      ],
+      "dependencies": [
+        "src/wave/wav-write.js"
+      ]
+    },
+    {
+      "id": "residual",
+      "path": "src/listen/residual.js",
+      "entry_points": [
+        "residual"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "stats",
+      "path": "src/listen/stats.js",
+      "entry_points": [
+        "statistics"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "waveform",
+      "path": "src/listen/waveform.js",
+      "entry_points": [
+        "envelope"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "interpolation",
+      "path": "src/restore/interpolation.js",
+      "entry_points": [
+        "bridge"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "repair",
+      "path": "src/restore/repair.js",
+      "entry_points": [
+        "repair"
+      ],
+      "dependencies": [
+        "src/restore/interpolation.js",
+        "src/wave/pcm.js"
+      ]
+    },
+    {
+      "id": "workflow",
+      "path": "src/session/workflow.js",
+      "entry_points": [
+        "processGroove"
+      ],
+      "dependencies": [
+        "src/wave/pcm.js",
+        "src/edit/settings.js",
+        "src/edit/windows.js",
+        "src/detect/stereo.js",
+        "src/edit/manual.js",
+        "src/edit/events.js",
+        "src/restore/repair.js",
+        "src/listen/residual.js",
+        "src/listen/stats.js"
+      ]
+    },
+    {
+      "id": "pcm",
+      "path": "src/wave/pcm.js",
+      "entry_points": [
+        "MAX_FRAMES",
+        "layout",
+        "pcm16"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "riff",
+      "path": "src/wave/riff.js",
+      "entry_points": [
+        "four",
+        "chunks"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "wav-read",
+      "path": "src/wave/wav-read.js",
+      "entry_points": [
+        "readWave"
+      ],
+      "dependencies": [
+        "src/wave/riff.js",
+        "src/wave/pcm.js"
+      ]
+    },
+    {
+      "id": "wav-write",
+      "path": "src/wave/wav-write.js",
+      "entry_points": [
+        "writeWave"
+      ],
+      "dependencies": [
+        "src/wave/pcm.js"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "wav",
+      "name": "PCM 导入与回写",
+      "entry": "页面的当前输入或内置示例，经同一生产入口复核",
+      "steps": [
+        "查看 `src/wave/riff.js` 的 four",
+        "查看 `src/wave/pcm.js` 的 MAX_FRAMES",
+        "查看 `src/wave/wav-read.js` 的 readWave",
+        "查看 `src/wave/wav-write.js` 的 writeWave"
+      ],
+      "module_ids": [
+        "riff",
+        "pcm",
+        "wav-read",
+        "wav-write"
+      ],
+      "success": "头部采样率、声道和采样值可回读",
+      "failure": "把通道交错样本当连续单声道",
+      "verification": "npm run workflow -- wav"
+    },
+    {
+      "id": "detect",
+      "name": "短瞬态识别",
+      "entry": "页面的当前输入或内置示例，经同一生产入口复核",
+      "steps": [
+        "查看 `src/detect/baseline.js` 的 median",
+        "查看 `src/detect/transient.js` 的 transients",
+        "查看 `src/detect/group.js` 的 group",
+        "查看 `src/session/workflow.js` 的 processGroove"
+      ],
+      "module_ids": [
+        "baseline",
+        "transient",
+        "group",
+        "workflow"
+      ],
+      "success": "示例中的两个短脉冲被识别",
+      "failure": "被音乐本底或同声道普通变化淹没",
+      "verification": "npm run workflow -- detect"
+    },
+    {
+      "id": "protect",
+      "name": "保护区豁免",
+      "entry": "页面的当前输入或内置示例，经同一生产入口复核",
+      "steps": [
+        "查看 `src/edit/protect.js` 的 protectionIndex",
+        "查看 `src/edit/events.js` 的 decisions",
+        "查看 `src/session/workflow.js` 的 processGroove",
+        "查看 `src/restore/repair.js` 的 repair"
+      ],
+      "module_ids": [
+        "protect",
+        "events",
+        "workflow",
+        "repair"
+      ],
+      "success": "保护范围内保留原信号和事件证据",
+      "failure": "保护相交仍改写采样",
+      "verification": "npm run workflow -- protect"
+    },
+    {
+      "id": "manual",
+      "name": "手工标记修复",
+      "entry": "页面的当前输入或内置示例，经同一生产入口复核",
+      "steps": [
+        "查看 `src/edit/manual.js` 的 includeManual",
+        "查看 `src/edit/events.js` 的 decisions",
+        "查看 `src/edit/windows.js` 的 spans",
+        "查看 `src/restore/repair.js` 的 repair"
+      ],
+      "module_ids": [
+        "manual",
+        "events",
+        "windows",
+        "repair"
+      ],
+      "success": "合法手工窗和自动候选一起裁决",
+      "failure": "同一采样由多个窗口重复覆盖",
+      "verification": "npm run workflow -- manual"
+    },
+    {
+      "id": "edge",
+      "name": "边界支撑限制",
+      "entry": "页面的当前输入或内置示例，经同一生产入口复核",
+      "steps": [
+        "查看 `src/edit/windows.js` 的 spans",
+        "查看 `src/edit/events.js` 的 decisions",
+        "查看 `src/restore/interpolation.js` 的 bridge",
+        "查看 `src/restore/repair.js` 的 repair"
+      ],
+      "module_ids": [
+        "windows",
+        "events",
+        "interpolation",
+        "repair"
+      ],
+      "success": "边缘不足时保留原样并说明",
+      "failure": "拿受损样本冒充支撑点",
+      "verification": "npm run workflow -- edge"
+    },
+    {
+      "id": "long",
+      "name": "超长片段限制",
+      "entry": "页面的当前输入或内置示例，经同一生产入口复核",
+      "steps": [
+        "查看 `src/edit/settings.js` 的 settings",
+        "查看 `src/detect/group.js` 的 group",
+        "查看 `src/edit/events.js` 的 decisions",
+        "查看 `src/restore/repair.js` 的 repair"
+      ],
+      "module_ids": [
+        "settings",
+        "group",
+        "events",
+        "repair"
+      ],
+      "success": "超过短修跨度的事件保留",
+      "failure": "大窗抹去原始表演信号",
+      "verification": "npm run workflow -- long"
+    },
+    {
+      "id": "stereo",
+      "name": "分声道修补",
+      "entry": "页面的当前输入或内置示例，经同一生产入口复核",
+      "steps": [
+        "查看 `src/detect/stereo.js` 的 scan",
+        "查看 `src/edit/windows.js` 的 spans",
+        "查看 `src/restore/interpolation.js` 的 bridge",
+        "查看 `src/restore/repair.js` 的 repair"
+      ],
+      "module_ids": [
+        "stereo",
+        "windows",
+        "interpolation",
+        "repair"
+      ],
+      "success": "每个事件只改变有证据的通道",
+      "failure": "混入另一个通道的有效音乐",
+      "verification": "npm run workflow -- stereo"
+    },
+    {
+      "id": "residual",
+      "name": "残差信号",
+      "entry": "页面的当前输入或内置示例，经同一生产入口复核",
+      "steps": [
+        "查看 `src/listen/residual.js` 的 residual",
+        "查看 `src/restore/repair.js` 的 repair",
+        "查看 `src/listen/stats.js` 的 statistics",
+        "查看 `src/session/workflow.js` 的 processGroove"
+      ],
+      "module_ids": [
+        "residual",
+        "repair",
+        "stats",
+        "workflow"
+      ],
+      "success": "残差反映原声与净声的差",
+      "failure": "原始区和修复区的符号或幅度混乱",
+      "verification": "npm run workflow -- residual"
+    },
+    {
+      "id": "waveform",
+      "name": "波形缩览",
+      "entry": "页面的当前输入或内置示例，经同一生产入口复核",
+      "steps": [
+        "查看 `src/listen/waveform.js` 的 envelope",
+        "查看 `src/session/workflow.js` 的 processGroove",
+        "查看 `src/edit/events.js` 的 decisions",
+        "查看 `src/restore/repair.js` 的 repair"
+      ],
+      "module_ids": [
+        "waveform",
+        "workflow",
+        "events",
+        "repair"
+      ],
+      "success": "按视宽输出峰谷桶保留短脉冲",
+      "failure": "只用均值吞没瞬态",
+      "verification": "npm run workflow -- waveform"
+    },
+    {
+      "id": "audition",
+      "name": "试听导出",
+      "entry": "页面的当前输入或内置示例，经同一生产入口复核",
+      "steps": [
+        "查看 `src/listen/preview.js` 的 preview",
+        "查看 `src/listen/residual.js` 的 residual",
+        "查看 `src/wave/pcm.js` 的 MAX_FRAMES",
+        "查看 `src/wave/wav-write.js` 的 writeWave"
+      ],
+      "module_ids": [
+        "preview",
+        "residual",
+        "pcm",
+        "wav-write"
+      ],
+      "success": "成品 PCM 与工具中试听一致",
+      "failure": "另一路导出改变帧数或采样格式",
+      "verification": "npm run workflow -- audition"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "policy_rules",
+      "time_semantics",
+      "state_machine",
+      "ranking_reorder",
+      "snapshot_consistency",
+      "resource_lifecycle",
+      "error_propagation",
+      "capacity",
+      "lineage",
+      "export_freeze"
+    ]
+  }
+}
