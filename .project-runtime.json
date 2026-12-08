@@ -48,6 +48,26 @@
     {
       "workflow_id": "audition",
       "command": "npm run workflow -- audition"
+    },
+    {
+      "workflow_id": "master",
+      "command": "npm run workflow -- master"
+    },
+    {
+      "workflow_id": "antiAlias",
+      "command": "npm run workflow -- antiAlias"
+    },
+    {
+      "workflow_id": "bandLimit",
+      "command": "npm run workflow -- bandLimit"
+    },
+    {
+      "workflow_id": "lineage",
+      "command": "npm run workflow -- lineage"
+    },
+    {
+      "workflow_id": "freeze",
+      "command": "npm run workflow -- freeze"
     }
   ]
 }

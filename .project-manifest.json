@@ -194,6 +194,95 @@
       "dependencies": [
         "src/wave/pcm.js"
       ]
+    },
+    {
+      "id": "master-rate",
+      "path": "src/master/rate.js",
+      "entry_points": [
+        "MASTER_RATES",
+        "ratePlan",
+        "ratio",
+        "toDb"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "master-filter",
+      "path": "src/master/filter.js",
+      "entry_points": [
+        "lowPassKernel",
+        "applyLowPass",
+        "goertzel",
+        "bandRms",
+        "transientPeakDb"
+      ],
+      "dependencies": [
+        "src/master/rate.js"
+      ]
+    },
+    {
+      "id": "master-resample",
+      "path": "src/master/resample.js",
+      "entry_points": [
+        "resample",
+        "resampleTracks"
+      ],
+      "dependencies": [
+        "src/master/rate.js",
+        "src/master/filter.js"
+      ]
+    },
+    {
+      "id": "master-assembly",
+      "path": "src/master/assembly.js",
+      "entry_points": [
+        "silenceFrames",
+        "assemble",
+        "locateOutput"
+      ],
+      "dependencies": [
+        "src/wave/pcm.js"
+      ]
+    },
+    {
+      "id": "master-verify",
+      "path": "src/master/verify.js",
+      "entry_points": [
+        "passbandCheck",
+        "transientCheck",
+        "aliasCheck",
+        "protectionCheck",
+        "verifySide"
+      ],
+      "dependencies": [
+        "src/master/filter.js",
+        "src/master/rate.js"
+      ]
+    },
+    {
+      "id": "master-lineage",
+      "path": "src/master/lineage.js",
+      "entry_points": [
+        "reviewPacket",
+        "freezeMaster",
+        "verdict"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "master",
+      "path": "src/master/master.js",
+      "entry_points": [
+        "buildMaster"
+      ],
+      "dependencies": [
+        "src/master/rate.js",
+        "src/master/resample.js",
+        "src/master/assembly.js",
+        "src/master/verify.js",
+        "src/master/lineage.js",
+        "src/wave/pcm.js"
+      ]
     }
   ],
   "workflows": [
@@ -396,6 +485,98 @@
       "success": "成品 PCM 与工具中试听一致",
       "failure": "另一路导出改变帧数或采样格式",
       "verification": "npm run workflow -- audition"
+    },
+    {
+      "id": "master",
+      "name": "母带面序与面间静音装配",
+      "entry": "两面独立审核包按工单指定面序串联，面间插入不归属任何面的静音",
+      "steps": [
+        "查看 `src/master/rate.js` 的 ratePlan",
+        "查看 `src/master/assembly.js` 的 assemble 与 locateOutput",
+        "查看 `src/master/master.js` 的 buildMaster",
+        "查看 `src/demo/master-sample.js` 的 masterSample"
+      ],
+      "module_ids": [
+        "master-rate",
+        "master-assembly",
+        "master",
+        "master-lineage"
+      ],
+      "success": "分面点与修改标记落在实际输出帧，静音帧不归属任何面",
+      "failure": "把面间静音计入某面或修改标记脱离输出帧",
+      "verification": "npm run workflow -- master"
+    },
+    {
+      "id": "antiAlias",
+      "name": "降采样抗混叠",
+      "entry": "源面中高于输出频带的试音经抗混叠重采样后不得折返到音乐频带",
+      "steps": [
+        "查看 `src/master/filter.js` 的 lowPassKernel 与 goertzel",
+        "查看 `src/master/resample.js` 的 resample",
+        "查看 `src/master/verify.js` 的 aliasCheck"
+      ],
+      "module_ids": [
+        "master-filter",
+        "master-resample",
+        "master-verify"
+      ],
+      "success": "折返位置泄漏低于容限，且显著弱于朴素抽取对照",
+      "failure": "高于输出频带的试音折返进音乐频带",
+      "verification": "npm run workflow -- antiAlias"
+    },
+    {
+      "id": "bandLimit",
+      "name": "成品带限与保护原声核验",
+      "entry": "用目标带限参考试音核对通带误差和新增带内瞬态上限，并核验保护段",
+      "steps": [
+        "查看 `src/master/verify.js` 的 passbandCheck、transientCheck、protectionCheck",
+        "查看 `src/master/master.js` 的 buildSide",
+        "查看 `src/master/filter.js` 的 applyLowPass"
+      ],
+      "module_ids": [
+        "master-verify",
+        "master-filter",
+        "master"
+      ],
+      "success": "通带误差达标且保护段在目标频带变换后与未修原声一致",
+      "failure": "补片超出带内容限或保护段被改写",
+      "verification": "npm run workflow -- bandLimit"
+    },
+    {
+      "id": "lineage",
+      "name": "独立材料与源帧溯源",
+      "entry": "单面独立审核材料冻结后不被母带编辑覆盖，源帧可查到对应母带编辑状态",
+      "steps": [
+        "查看 `src/master/lineage.js` 的 reviewPacket",
+        "查看 `src/master/assembly.js` 的 locateOutput",
+        "查看 `src/master/resample.js` 的帧映射 map"
+      ],
+      "module_ids": [
+        "master-lineage",
+        "master-assembly",
+        "master-resample"
+      ],
+      "success": "母带构建后冻结材料不变，输出帧回溯到面与源帧",
+      "failure": "母带编辑覆盖独立审核材料或源帧无法溯源",
+      "verification": "npm run workflow -- lineage"
+    },
+    {
+      "id": "freeze",
+      "name": "失败重做、留原说明与版本冻结",
+      "entry": "核验失败时仅在允许改写范围内重做，仍不合格则留原并说明，旧母带仍可用",
+      "steps": [
+        "查看 `src/master/master.js` 的 buildSide 失败分支",
+        "查看 `src/master/lineage.js` 的 freezeMaster",
+        "查看 `src/demo/master-sample.js` 的工单容限"
+      ],
+      "module_ids": [
+        "master",
+        "master-lineage",
+        "master-verify"
+      ],
+      "success": "可改写面重做恢复合格，不可改写面留原并附说明，旧快照完整可读",
+      "failure": "越权改写、失败时抛出或上一份母带丢失",
+      "verification": "npm run workflow -- freeze"
     }
   ],
   "complexity": {

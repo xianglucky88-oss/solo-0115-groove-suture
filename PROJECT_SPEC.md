@@ -24,6 +24,12 @@
 | 手工范围 | `manual` |
 | 重建支撑 | `support` |
 | 残差 | `residual` |
+| 母带工单 | `workOrder` |
+| 面审核包 | `reviewPacket` |
+| 重采样帧映射 | `frameMap` |
+| 面间静音 | `gap` |
+| 通带/瞬态核验 | `verification` |
+| 母带快照 | `masterSnapshot` |
 
 ## 领域模块与接口
 
@@ -49,6 +55,13 @@
 | `src/wave/riff.js` | four, chunks | 领域基础计算 |
 | `src/wave/wav-read.js` | readWave | riff, pcm |
 | `src/wave/wav-write.js` | writeWave | pcm |
+| `src/master/rate.js` | ratePlan, ratio, toDb | 领域基础计算 |
+| `src/master/filter.js` | lowPassKernel, applyLowPass, goertzel, transientPeakDb | rate |
+| `src/master/resample.js` | resample, resampleTracks | rate, filter |
+| `src/master/assembly.js` | silenceFrames, assemble, locateOutput | pcm |
+| `src/master/verify.js` | passbandCheck, transientCheck, aliasCheck, protectionCheck, verifySide | filter, rate |
+| `src/master/lineage.js` | reviewPacket, freezeMaster, verdict | 领域基础计算 |
+| `src/master/master.js` | buildMaster | rate, resample, assembly, verify, lineage, pcm |
 
 ## 生产工作流
 
@@ -64,5 +77,10 @@
 | 残差信号 | 残差反映原声与净声的差 | 原始区和修复区的符号或幅度混乱 | `residual` |
 | 波形缩览 | 按视宽输出峰谷桶保留短脉冲 | 只用均值吞没瞬态 | `waveform` |
 | 试听导出 | 成品 PCM 与工具中试听一致 | 另一路导出改变帧数或采样格式 | `audition` |
+| 母带面序与静音 | 分面点与修改标记落在实际输出帧，静音不归属任何面 | 把面间静音计入某面或标记脱离输出帧 | `master` |
+| 降采样抗混叠 | 高于输出频带的试音折返能量低于容限 | 高频试音折返进音乐频带 | `antiAlias` |
+| 成品带限核验 | 通带误差达标、保护段变换后与未修原声一致 | 补片超带内容限或保护段被改写 | `bandLimit` |
+| 独立材料溯源 | 冻结材料不被覆盖，源帧可查到母带编辑状态 | 母带编辑覆盖独立材料或源帧无法溯源 | `lineage` |
+| 失败重做与冻结 | 可改写面重做合格，不可改写面留原并说明，旧母带可用 | 越权改写、失败抛出或上一份母带丢失 | `freeze` |
 
 工作流由 `npm run workflow -- <检查标识>` 执行。上述命令核对随仓样例的领域行为。完整测试套件暂缓。
