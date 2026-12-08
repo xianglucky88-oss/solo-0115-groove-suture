@@ -48,6 +48,10 @@
     {
       "workflow_id": "audition",
       "command": "npm run workflow -- audition"
+    },
+    {
+      "workflow_id": "order",
+      "command": "npm run workflow -- order"
     }
   ]
 }

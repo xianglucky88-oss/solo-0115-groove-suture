@@ -9,6 +9,8 @@
   "scripts": {
     "build": "node tools/build.js",
     "start": "node tools/serve.js",
-    "workflow": "node tools/workflow.js"
+    "workflow": "node tools/workflow.js",
+    "order": "node tools/order.js",
+    "verify:order": "node tools/verify-order.js"
   }
 }

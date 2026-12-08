@@ -5,3 +5,28 @@
 audio { width: 100%; margin-top: 12px; }
 #signal { font-size: .92rem; }
 @media (max-width: 720px) { .workbench { grid-template-columns: 1fr; } }
+
+/* 工单模式 */
+.mode-switch { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.mode-btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: .92rem; }
+.mode-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.order-controls .controls { flex-wrap: wrap; gap: 10px; align-items: end; margin-block: 8px; }
+.order-controls label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; }
+.ob-summary { font-weight: 600; margin: 10px 0 4px; }
+.ob-storage { color: #6b5748; font-size: .85rem; min-height: 1.2em; }
+.ob-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 8px 0; }
+.ob-metric { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.ob-metric b { display: block; font-size: 1.15rem; color: var(--accent); }
+.ob-metric span { font-size: .82rem; color: #6b5748; }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .82rem; white-space: nowrap; }
+.badge-issued { background: #e3f0e2; color: #27612c; border: 1px solid #9cc79a; }
+.badge-protected { background: #f3e2e0; color: #8a2f22; border: 1px solid #d9a79f; }
+.badge-missing-evidence { background: #fdf0d9; color: #8a5a12; border: 1px solid #e3c489; }
+.badge-evidenced-not-selected { background: #e8e6f2; color: #43387a; border: 1px solid #b3aad6; }
+.badge-eligible { background: #eceae6; color: #555; border: 1px solid #c9c2b8; }
+.ob-reason { font-size: .84rem; color: #5c4a3d; max-width: 34em; }
+.ob-ok { color: #27612c; font-weight: 700; }
+.ob-bad { color: #8a2f22; font-weight: 700; }
+table.ob-table td, table.ob-table th { vertical-align: top; }
+.ob-rank-row.feasible { color: #27612c; }
+.ob-rank-row.infeasible { color: #8a2f22; }

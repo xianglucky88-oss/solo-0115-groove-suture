@@ -9,6 +9,7 @@ import { readWave } from '../src/wave/wav-read.js';
 import { drawScope } from './view/scope.js';
 import { listen } from './view/listening.js';
 import { drawEvents } from './view/events.js';
+import { mountOrderBench } from './view/orderBench.js';
 const number = id => field(id).valueAsNumber;
 const slot = () => ({ ch: Number(field('channel').value), start: number('start'), end: number('end') });
 let input = recordSample(), marks = { protection: [], manual: [] }, result;
@@ -44,3 +45,4 @@ field('save').onclick = () => download('groove-clean.wav', preview(result, 'clea
 field('report').onclick = () => download('groove-events.json', JSON.stringify({ rate: result.rate, frames: result.frames,
   events: result.events, stats: result.stats }, null, 2), 'application/json');
 change();
+mountOrderBench();

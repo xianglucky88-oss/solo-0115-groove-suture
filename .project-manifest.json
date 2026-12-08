@@ -156,6 +156,96 @@
       ]
     },
     {
+      "id": "order-workorder",
+      "path": "src/order/workorder.js",
+      "entry_points": [
+        "normalizeWorkOrder",
+        "clipEvidence",
+        "protectionIndex",
+        "headroomBounds"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "order-eligibility",
+      "path": "src/order/eligibility.js",
+      "entry_points": [
+        "classifyClips",
+        "CATEGORY_LABELS"
+      ],
+      "dependencies": [
+        "src/order/workorder.js"
+      ]
+    },
+    {
+      "id": "order-solver",
+      "path": "src/order/solver.js",
+      "entry_points": [
+        "solveClips",
+        "applyAssignment"
+      ],
+      "dependencies": [
+        "src/order/workorder.js",
+        "src/restore/interpolation.js"
+      ]
+    },
+    {
+      "id": "order-select",
+      "path": "src/order/select.js",
+      "entry_points": [
+        "selectBest",
+        "compareMasks",
+        "buildGroups"
+      ],
+      "dependencies": [
+        "src/order/solver.js"
+      ]
+    },
+    {
+      "id": "order-verify",
+      "path": "src/order/verify.js",
+      "entry_points": [
+        "verifyOrder"
+      ],
+      "dependencies": [
+        "src/order/workorder.js"
+      ]
+    },
+    {
+      "id": "order-report",
+      "path": "src/order/report.js",
+      "entry_points": [
+        "decisionReport",
+        "sessionBundle",
+        "bundleToWave",
+        "orderToJSON"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "order-pipeline",
+      "path": "src/order/pipeline.js",
+      "entry_points": [
+        "processOrder"
+      ],
+      "dependencies": [
+        "src/order/workorder.js",
+        "src/order/eligibility.js",
+        "src/order/select.js",
+        "src/order/solver.js",
+        "src/order/verify.js"
+      ]
+    },
+    {
+      "id": "order-sample",
+      "path": "src/demo/order-sample.js",
+      "entry_points": [
+        "orderSample",
+        "EXPECTED"
+      ],
+      "dependencies": []
+    },
+    {
       "id": "pcm",
       "path": "src/wave/pcm.js",
       "entry_points": [
@@ -396,6 +486,34 @@
       "success": "成品 PCM 与工具中试听一致",
       "failure": "另一路导出改变帧数或采样格式",
       "verification": "npm run workflow -- audition"
+    },
+    {
+      "id": "order",
+      "name": "工单优先级裁决与双文件交付",
+      "entry": "内置工单样例经 processOrder 同一生产入口复核；tools/order.js 产出 out/ 交付物，tools/verify-order.js 独立读回校验",
+      "steps": [
+        "查看 `src/order/workorder.js` 的 normalizeWorkOrder 校验（≤16 片、每片 ≤64 帧、同声道不重叠）",
+        "查看 `src/order/eligibility.js` 的 classifyClips 四类复核",
+        "查看 `src/order/select.js` 的优先级档片数与工单次序平局裁决",
+        "查看 `src/order/solver.js` 的监听和/余量/跳变整数约束补码",
+        "查看 `src/order/verify.js` 与 `tools/verify-order.js` 的逐码血缘复核",
+        "运行 `npm run order` 生成 out/ 并 `npm run verify:order`"
+      ],
+      "module_ids": [
+        "order-workorder",
+        "order-eligibility",
+        "order-solver",
+        "order-select",
+        "order-verify",
+        "order-report",
+        "order-pipeline",
+        "order-sample",
+        "wav-write",
+        "wav-read"
+      ],
+      "success": "签发 8 片且四类齐全；净声 PCM16 与差分 Int32 读回逐码相加精确还原原录",
+      "failure": "保护/缺证片被签发、优先级平局次序错误、差分超 PCM16 被截顶或读回不能还原",
+      "verification": "npm run workflow -- order"
     }
   ],
   "complexity": {
